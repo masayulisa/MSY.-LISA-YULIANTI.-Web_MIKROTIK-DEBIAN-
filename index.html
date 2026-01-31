@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelajaran Mikrotik &amp; Debian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 50%, #fce7f3 100%);
+    }
+    
+    .card-mikrotik {
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    }
+    
+    .card-debian {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .btn-blue {
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-blue:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+    }
+    
+    .btn-pink {
+      background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-pink:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.5);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.5);
+    }
+    
+    .btn-completed {
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+      cursor: not-allowed;
+    }
+    
+    .chapter-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+    
+    .chapter-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #3b82f6 0%, #ec4899 100%);
+      transition: width 0.5s ease;
+    }
+    
+    .content-section {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+    }
+    
+    .code-block {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    
+    .page.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    .nav-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    
+    .scroll-container {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    
+    table td, table th {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+    
+    table th {
+      background: #f3f4f6;
+      font-weight: bold;
+    }
+    
+    .quiz-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      margin-bottom: 24px;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .option-btn {
+      width: 100%;
+      padding: 16px;
+      margin: 12px 0;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: white;
+      text-align: left;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .option-btn:hover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      transform: translateX(4px);
+    }
+    
+    .option-btn.selected {
+      border-color: #3b82f6;
+      background: #dbeafe;
+      font-weight: 600;
+    }
+    
+    .option-btn.correct {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+    
+    .option-btn.incorrect {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+    
+    .game-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .game-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .score-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin: 8px;
+    }
+    
+    .ip-input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: monospace;
+    }
+    
+    .ip-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg">
+  <div id="app" class="h-full flex flex-col"><!-- Navigation Header -->
+   <header class="nav-header sticky top-0 z-50 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-pink-500 flex items-center justify-center">
+       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+       </svg>
+      </div><span class="font-bold text-gray-800 text-lg hidden sm:block">TKJ Learning</span>
+     </div>
+     <div class="flex items-center gap-4">
+      <div class="text-right">
+       <p class="text-xs text-gray-500">Progress Keseluruhan</p>
+       <p class="font-bold text-gray-800" id="total-progress">0%</p>
+      </div>
+      <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+       <div class="progress-bar h-full rounded-full" id="total-progress-bar" style="width: 0%"></div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content Area -->
+   <main class="flex-1 scroll-container"><!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+     <div class="max-w-6xl mx-auto px-4 py-8">
+      <div class="text-center mb-12">
+       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-800 mb-4">Pembelajaran Mikrotik &amp; Debian</h1>
+       <p class="text-lg sm:text-xl text-gray-600 mb-6">Panduan Lengkap untuk Menguasai Jaringan Komputer</p>
+       <div class="max-w-4xl mx-auto bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg">
+        <p class="text-gray-700 leading-relaxed text-sm sm:text-base">Aplikasi ini membantu siswa SMK/TKJ mempelajari jaringan komputer secara bertahap, mendalam, dan aplikatif. Materi disusun dari konsep dasar hingga studi kasus nyata dengan penjelasan detail, contoh praktis, dan solusi yang bisa langsung diterapkan di lapangan.</p>
+       </div>
+      </div>
+      <div class="text-center mb-8">
+       <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">🎓 Selamat Datang!</h2>
+       <p class="text-gray-600">Pilih materi yang ingin Anda pelajari</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-12"><!-- Mikrotik Card -->
+       <div class="card-mikrotik rounded-2xl p-6 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center">
+          <svg class="w-10 h-10" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+          </svg>
+         </div>
+         <div>
+          <h3 class="text-2xl font-bold">Materi Mikrotik</h3>
+          <p class="text-blue-100 text-sm">5 Bab Pembelajaran</p>
+         </div>
+        </div>
+        <p class="text-blue-100 mb-6 text-sm">Pelajari konfigurasi router Mikrotik dari dasar hingga mahir dengan contoh real-world.</p>
+        <div class="flex items-center justify-between">
+         <div>
+          <p class="text-xs text-blue-200">Progress</p>
+          <p class="font-bold text-lg" id="mikrotik-progress-home">0/5 Bab</p>
+         </div><button onclick="showPage('mikrotik')" class="bg-white text-blue-600 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-all"> Pelajari Sekarang → </button>
+        </div>
+       </div><!-- Debian Card -->
+       <div class="card-debian rounded-2xl p-6 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center">
+          <svg class="w-10 h-10" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
+          </svg>
+         </div>
+         <div>
+          <h3 class="text-2xl font-bold">Materi Debian</h3>
+          <p class="text-pink-100 text-sm">5 Bab Pembelajaran</p>
+         </div>
+        </div>
+        <p class="text-pink-100 mb-6 text-sm">Kuasai konfigurasi server Linux Debian untuk jaringan profesional.</p>
+        <div class="flex items-center justify-between">
+         <div>
+          <p class="text-xs text-pink-200">Progress</p>
+          <p class="font-bold text-lg" id="debian-progress-home">0/5 Bab</p>
+         </div><button onclick="showPage('debian')" class="bg-white text-pink-600 px-6 py-3 rounded-xl font-semibold hover:bg-pink-50 transition-all"> Pelajari Sekarang → </button>
+        </div>
+       </div>
+      </div>
+      <div class="text-center mb-8">
+       <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">🎮 Mini Games (Bonus)</h2>
+       <p class="text-gray-600 mb-6">8 Mini Games seru untuk melatih kemampuanmu!</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto mb-12">
+       <div class="game-card bg-gradient-to-br from-blue-50 to-blue-100" onclick="startQuizMode('multiple')">
+        <div class="text-4xl mb-3">
+         🎯
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">Quiz Pilihan</h3>
+        <p class="text-xs text-gray-600 mb-2">20 soal networking</p>
+        <p class="text-xs font-semibold text-blue-600">⭐ 5 Poin/soal</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-purple-50 to-purple-100" onclick="startQuizMode('subnetting')">
+        <div class="text-4xl mb-3">
+         🧮
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">IP Subnetting</h3>
+        <p class="text-xs text-gray-600 mb-2">Hitung subnet</p>
+        <p class="text-xs font-semibold text-purple-600">⭐ 10 Poin/soal</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-green-50 to-green-100" onclick="startQuizMode('protocols')">
+        <div class="text-4xl mb-3">
+         🔍
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">Protocol Detective</h3>
+        <p class="text-xs text-gray-600 mb-2">Tebak protokol</p>
+        <p class="text-xs font-semibold text-green-600">⭐ 7 Poin/soal</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-red-50 to-red-100" onclick="startQuizMode('speed')">
+        <div class="text-4xl mb-3">
+         ⚡
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">Speed Challenge</h3>
+        <p class="text-xs text-gray-600 mb-2">10 soal 60 detik</p>
+        <p class="text-xs font-semibold text-red-600">⭐ Bonus waktu!</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-yellow-50 to-yellow-100" onclick="startQuizMode('truefalse')">
+        <div class="text-4xl mb-3">
+         ✅❌
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">True or False</h3>
+        <p class="text-xs text-gray-600 mb-2">25 soal benar/salah</p>
+        <p class="text-xs font-semibold text-yellow-600">⭐ 4 Poin/soal</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-indigo-50 to-indigo-100" onclick="startQuizMode('config')">
+        <div class="text-4xl mb-3">
+         ⚙️
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">Config Challenge</h3>
+        <p class="text-xs text-gray-600 mb-2">Mikrotik config</p>
+        <p class="text-xs font-semibold text-indigo-600">⭐ 12 Poin/soal</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-pink-50 to-pink-100" onclick="startIPCalculator()">
+        <div class="text-4xl mb-3">
+         🧩
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">IP Calculator</h3>
+        <p class="text-xs text-gray-600 mb-2">Hitung subnet real-time</p>
+        <p class="text-xs font-semibold text-pink-600">⭐ Praktik</p>
+       </div>
+       <div class="game-card bg-gradient-to-br from-orange-50 to-orange-100" onclick="startQuizMode('marathon')">
+        <div class="text-4xl mb-3">
+         🏃
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">Marathon Mode</h3>
+        <p class="text-xs text-gray-600 mb-2">Quiz unlimited</p>
+        <p class="text-xs font-semibold text-orange-600">⭐ Unlimited!</p>
+       </div>
+      </div><!-- Stats Section -->
+      <div class="max-w-4xl mx-auto bg-white rounded-2xl p-6 shadow-lg mb-12">
+       <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Statistik Games</h3>
+       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+         <p class="text-2xl font-bold text-blue-600" id="total-games-home">0</p>
+         <p class="text-xs text-gray-600">Games Dimainkan</p>
+        </div>
+        <div class="text-center p-4 bg-green-50 rounded-lg">
+         <p class="text-2xl font-bold text-green-600" id="total-correct-home">0</p>
+         <p class="text-xs text-gray-600">Jawaban Benar</p>
+        </div>
+        <div class="text-center p-4 bg-purple-50 rounded-lg">
+         <p class="text-2xl font-bold text-purple-600" id="accuracy-home">0%</p>
+         <p class="text-xs text-gray-600">Akurasi</p>
+        </div>
+        <div class="text-center p-4 bg-orange-50 rounded-lg">
+         <p class="text-2xl font-bold text-orange-600" id="high-score-home">0</p>
+         <p class="text-xs text-gray-600">High Score</p>
+        </div>
+       </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+       <div class="bg-white/80 backdrop-blur rounded-xl p-5 text-center">
+        <div class="text-3xl mb-2">
+         📚
+        </div>
+        <h4 class="font-bold text-gray-800">Materi Lengkap</h4>
+        <p class="text-sm text-gray-600">10 bab pembelajaran mendalam</p>
+       </div>
+       <div class="bg-white/80 backdrop-blur rounded-xl p-5 text-center">
+        <div class="text-3xl mb-2">
+         🎮
+        </div>
+        <h4 class="font-bold text-gray-800">Mini Games Seru</h4>
+        <p class="text-sm text-gray-600">8 games untuk melatih skill</p>
+       </div>
+       <div class="bg-white/80 backdrop-blur rounded-xl p-5 text-center">
+        <div class="text-3xl mb-2">
+         🏆
+        </div>
+        <h4 class="font-bold text-gray-800">Progress Tracking</h4>
+        <p class="text-sm text-gray-600">Pantau kemajuan belajar Anda</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- QUIZ PAGE -->
+    <div id="page-quiz" class="page">
+     <div class="max-w-4xl mx-auto px-4 py-8"><button onclick="showPage('home')" class="flex items-center gap-2 text-gray-600 hover:text-blue-600 mb-6 transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+       </svg> Kembali ke Beranda </button>
+      <div id="quiz-container">
+       <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-3 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-4"><span>🎯</span> <span id="quiz-mode-label">Quiz Challenge</span>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-2" id="quiz-title">Uji Pengetahuanmu!</h1>
+        <p class="text-gray-600" id="quiz-progress">Pertanyaan 1 dari 5</p>
+        <div class="mt-6 bg-white rounded-2xl p-6 shadow-lg">
+         <div class="flex items-center justify-between mb-4"><span class="text-sm text-gray-600">Progress</span> <span class="font-bold text-blue-600" id="quiz-score">Skor: 0</span>
+         </div>
+         <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full transition-all duration-300" id="quiz-progress-bar" style="width: 0%"></div>
+         </div>
+        </div>
+       </div>
+       <div id="quiz-content"><!-- Quiz questions will be loaded here -->
+       </div>
+      </div>
+      <div id="quiz-result" class="hidden">
+       <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl p-12 shadow-xl text-center">
+         <div class="text-6xl mb-6" id="result-icon">
+          🎉
+         </div>
+         <h2 class="text-3xl font-bold text-gray-800 mb-4" id="result-title">Selamat!</h2>
+         <p class="text-6xl font-bold mb-4"><span id="final-score">0</span><span class="text-3xl">/5</span></p>
+         <p class="text-xl text-gray-600 mb-8" id="result-message">Jawaban kamu bagus!</p>
+         <div id="answer-review"></div>
+         <div class="flex gap-4 justify-center mt-8"><button onclick="retryQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold transition-all"> Coba Lagi </button> <button onclick="showPage('home')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-8 py-3 rounded-xl font-semibold transition-all"> Kembali Ke Beranda </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- IP CALCULATOR PAGE -->
+    <div id="page-ipcalc" class="page">
+     <div class="max-w-4xl mx-auto px-4 py-8"><button onclick="showPage('home')" class="flex items-center gap-2 text-gray-600 hover:text-purple-600 mb-6 transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+       </svg> Kembali ke Beranda </button>
+      <div class="text-center mb-8">
+       <div class="inline-flex items-center gap-3 bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-medium mb-4"><span>🧩</span> IP Calculator
+       </div>
+       <h1 class="text-3xl font-bold text-gray-800 mb-2">Kalkulator Subnet</h1>
+       <p class="text-gray-600">Latihan perhitungan IP address dan subnet mask</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8"><!-- Quiz Mode -->
+       <div class="bg-white rounded-2xl p-8 shadow-lg">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6">📝 Mode Latihan</h3>
+        <div id="ipcalc-quiz-container">
+         <div class="mb-6">
+          <p class="text-gray-700 font-semibold mb-4" id="ipcalc-question">Berapa host yang tersedia di subnet 192.168.1.0/24?</p><input type="text" id="ipcalc-answer" class="ip-input" placeholder="Masukkan jawaban..."> <button onclick="checkIPCalcAnswer()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold transition-all mt-4"> Periksa Jawaban </button>
+          <div id="ipcalc-feedback" class="mt-4 hidden p-4 rounded-lg text-center font-semibold"></div>
+         </div>
+         <div class="mt-6 p-4 bg-purple-50 rounded-lg">
+          <p class="text-sm text-gray-600" id="ipcalc-score">Skor: 0/10</p>
+          <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden mt-2">
+           <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-full rounded-full transition-all duration-300" id="ipcalc-progress-bar" style="width: 0%"></div>
+          </div>
+         </div>
+        </div>
+       </div><!-- Calculator Mode -->
+       <div class="bg-white rounded-2xl p-8 shadow-lg">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6">🔢 Mode Kalkulator</h3>
+        <div class="space-y-4">
+         <div><label class="block text-sm font-semibold text-gray-700 mb-2">IP Address</label> <input type="text" id="calc-ip" class="ip-input" placeholder="Contoh: 192.168.1.0" oninput="calculateSubnet()">
+         </div>
+         <div><label class="block text-sm font-semibold text-gray-700 mb-2">CIDR Notation</label> <input type="number" id="calc-cidr" class="ip-input" min="0" max="32" placeholder="Contoh: 24" oninput="calculateSubnet()">
+         </div>
+         <div id="calc-result" class="hidden p-4 bg-purple-50 rounded-lg space-y-2">
+          <p><span class="font-semibold">Network:</span> <span id="calc-network" class="font-mono">-</span></p>
+          <p><span class="font-semibold">Subnet Mask:</span> <span id="calc-mask" class="font-mono">-</span></p>
+          <p><span class="font-semibold">Host Range:</span> <span id="calc-range" class="font-mono">-</span></p>
+          <p><span class="font-semibold">Broadcast:</span> <span id="calc-broadcast" class="font-mono">-</span></p>
+          <p><span class="font-semibold">Total Hosts:</span> <span id="calc-hosts" class="font-mono">-</span></p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- MIKROTIK CHAPTERS PAGE -->
+    <div id="page-mikrotik" class="page">
+     <div class="max-w-4xl mx-auto px-4 py-8"><button onclick="showPage('home')" class="flex items-center gap-2 text-gray-600 hover:text-blue-600 mb-6 transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+       </svg> Kembali ke Beranda </button>
+      <div class="text-center mb-8">
+       <div class="inline-flex items-center gap-3 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-4"><span>📘</span> Materi Mikrotik
+       </div>
+       <h1 class="text-3xl font-bold text-gray-800 mb-2">Pembelajaran Mikrotik</h1>
+       <p class="text-gray-600">Kuasai konfigurasi router Mikrotik langkah demi langkah</p>
+       <div class="mt-6 bg-white rounded-2xl p-4 shadow-lg inline-block">
+        <div class="flex items-center gap-4">
+         <div class="text-left">
+          <p class="text-sm text-gray-500">Progress Mikrotik</p>
+          <p class="text-2xl font-bold text-blue-600" id="mikrotik-progress-text">0%</p>
+         </div>
+         <div class="w-32 h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full transition-all duration-500" id="mikrotik-progress-bar" style="width: 0%"></div>
+         </div>
+         <p class="text-sm text-gray-600" id="mikrotik-progress-count">0/5 Bab</p>
+        </div>
+       </div>
+      </div>
+      <div class="space-y-4" id="mikrotik-chapters">
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+           1
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">Pengenalan Mikrotik dan Router</h3>
+           <p class="text-sm text-gray-500">Dasar-dasar router, Mikrotik, dan networking fundamentals</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-mikrotik-1">Belum Selesai</span> <button onclick="showChapter('mikrotik', 1)" class="btn-blue text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+           2
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">Konfigurasi Dasar Mikrotik</h3>
+           <p class="text-sm text-gray-500">IP Address, Interface, Winbox, Login, dan setup awal</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-mikrotik-2">Belum Selesai</span> <button onclick="showChapter('mikrotik', 2)" class="btn-blue text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+           3
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">DHCP Server Mikrotik</h3>
+           <p class="text-sm text-gray-500">Pemberian IP otomatis, DORA process, pool, dan lease time</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-mikrotik-3">Belum Selesai</span> <button onclick="showChapter('mikrotik', 3)" class="btn-blue text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+           4
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">Firewall dan NAT</h3>
+           <p class="text-sm text-gray-500">Keamanan jaringan, filter rules, chain, dan Network Address Translation</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-mikrotik-4">Belum Selesai</span> <button onclick="showChapter('mikrotik', 4)" class="btn-blue text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+           5
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">Wireless dan Hotspot</h3>
+           <p class="text-sm text-gray-500">WiFi configuration, hotspot gateway, user management, dan bandwidth control</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-mikrotik-5">Belum Selesai</span> <button onclick="showChapter('mikrotik', 5)" class="btn-blue text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- DEBIAN CHAPTERS PAGE -->
+    <div id="page-debian" class="page">
+     <div class="max-w-4xl mx-auto px-4 py-8"><button onclick="showPage('home')" class="flex items-center gap-2 text-gray-600 hover:text-pink-600 mb-6 transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+       </svg> Kembali ke Beranda </button>
+      <div class="text-center mb-8">
+       <div class="inline-flex items-center gap-3 bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-medium mb-4"><span>💻</span> Materi Debian
+       </div>
+       <h1 class="text-3xl font-bold text-gray-800 mb-2">Pembelajaran Debian Server</h1>
+       <p class="text-gray-600">Kuasai konfigurasi server Linux Debian untuk jaringan</p>
+       <div class="mt-6 bg-white rounded-2xl p-4 shadow-lg inline-block">
+        <div class="flex items-center gap-4">
+         <div class="text-left">
+          <p class="text-sm text-gray-500">Progress Debian</p>
+          <p class="text-2xl font-bold text-pink-600" id="debian-progress-text">0%</p>
+         </div>
+         <div class="w-32 h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div class="bg-gradient-to-r from-green-500 to-emerald-500 h-full rounded-full transition-all duration-500" id="debian-progress-bar" style="width: 0%"></div>
+         </div>
+         <p class="text-sm text-gray-600" id="debian-progress-count">0/5 Bab</p>
+        </div>
+       </div>
+      </div>
+      <div class="space-y-4" id="debian-chapters">
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">
+           1
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">Proxy Server dengan Squid</h3>
+           <p class="text-sm text-gray-500">Instalasi, konfigurasi, caching, filtering, dan monitoring</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-debian-1">Belum Selesai</span> <button onclick="showChapter('debian', 1)" class="btn-pink text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">
+           2
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">DNS Server dengan BIND9</h3>
+           <p class="text-sm text-gray-500">Instalasi BIND9, zone configuration, forward dan reverse DNS, recordtypes</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-debian-2">Belum Selesai</span> <button onclick="showChapter('debian', 2)" class="btn-pink text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">
+           3
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">FTP Server dengan ProFTPD</h3>
+           <p class="text-sm text-gray-500">Instalasi ProFTPD, user management, directory permissions, anonymous FTP</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-debian-3">Belum Selesai</span> <button onclick="showChapter('debian', 3)" class="btn-pink text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">
+           4
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">Web Server dengan Apache2</h3>
+           <p class="text-sm text-gray-500">Apache installation, virtual hosts, SSL/TLS, modules, dan performance tuning</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-debian-4">Belum Selesai</span> <button onclick="showChapter('debian', 4)" class="btn-pink text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+       <div class="chapter-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">
+           5
+          </div>
+          <div>
+           <h3 class="font-bold text-gray-800">DHCP Server ISC</h3>
+           <p class="text-sm text-gray-500">isc-dhcp-server setup, multiple subnets, static leases, dan failover configuration</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-2"><span class="chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" id="status-debian-5">Belum Selesai</span> <button onclick="showChapter('debian', 5)" class="btn-pink text-white px-4 py-2 rounded-xl text-sm font-medium"> Buka Materi </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- CHAPTER CONTENT PAGE -->
+    <div id="page-chapter" class="page">
+     <div class="max-w-4xl mx-auto px-4 py-8"><button id="back-to-subject" class="flex items-center gap-2 text-gray-600 hover:text-blue-600 mb-6 transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+       </svg><span id="back-text">Kembali ke Materi</span> </button>
+      <div id="chapter-content" class="space-y-6"><!-- Content will be loaded here -->
+      </div>
+      <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center"><button id="prev-chapter-btn" onclick="showPreviousChapter()" class="bg-gray-500 hover:bg-gray-600 text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-2 transition-all">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg> Materi Sebelumnya </button> <button id="mark-complete-btn" onclick="markChapterComplete()" class="btn-success text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg> Tandai Selesai </button> <button id="next-chapter-btn" onclick="showNextChapter()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-2 transition-all"> Materi Selanjutnya 
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg></button>
+      </div>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-white/80 backdrop-blur border-t border-gray-200 py-4 px-4">
+    <div class="max-w-6xl mx-auto text-center">
+     <p class="text-gray-600 text-sm">© 2026 Pembelajaran TKJ • SMK • Materi + 8 Mini Games Bonus</p>
+     <p class="text-gray-500 text-xs mt-1">Created by MSY. LISA YULIANTI</p>
+    </div>
+   </footer>
+  </div>
+  <script>
+    let currentChapter = null;
+    let currentSubject = null;
+    let gameStats = {
+      totalGames: 0,
+      totalCorrect: 0,
+      totalAnswered: 0,
+      highScore: 0
+    };
+
+    let quizState = {
+      currentQuestion: 0,
+      score: 0,
+      answers: [],
+      mode: null
+    };
+
+    let ipcalcState = {
+      score: 0,
+      total: 10,
+      questions: [
+        { q: "Berapa host di subnet 192.168.1.0/24?", a: "254" },
+        { q: "Subnet mask /25 adalah?", a: "255.255.255.128" },
+        { q: "Berapa subnet dari /22?", a: "4" },
+        { q: "Host range dari 192.168.1.0/25?", a: "192.168.1.1-192.168.1.126" },
+        { q: "Broadcast dari 10.0.0.0/8?", a: "10.255.255.255" }
+      ],
+      currentQuestion: 0
+    };
+
+    const quizData = {
+      multiple: [
+        { q: "Router bekerja pada layer berapa?", o: ["Layer 1", "Layer 2", "Layer 3", "Layer 4"], a: 2, p: 5 },
+        { q: "OSI Model memiliki berapa layer?", o: ["5", "6", "7", "8"], a: 2, p: 5 },
+        { q: "DHCP kepanjangan dari?", o: ["Dynamic Host Configuration Protocol", "Dynamic Host Communication Protocol", "Direct Host Configuration", "Dynamic Hardware Config"], a: 0, p: 5 },
+        { q: "Subnet mask /24 dalam desimal?", o: ["255.255.255.0", "255.255.0.0", "255.0.0.0", "255.255.255.255"], a: 0, p: 5 },
+        { q: "Port HTTP standar adalah?", o: ["22", "53", "80", "443"], a: 2, p: 5 },
+        { q: "IP private class C?", o: ["10.0.0.0", "172.16.0.0", "192.168.0.0", "8.8.8.8"], a: 2, p: 5 },
+        { q: "FTP menggunakan port?", o: ["20/21", "22", "25", "110"], a: 0, p: 5 },
+        { q: "SSH port standar?", o: ["22", "23", "80", "443"], a: 0, p: 5 },
+        { q: "DNS query menggunakan?", o: ["TCP", "UDP", "ICMP", "ARP"], a: 1, p: 5 },
+        { q: "MAC address berisi berapa karakter hex?", o: ["6", "8", "12", "16"], a: 2, p: 5 },
+        { q: "NAT singkatan dari?", o: ["Network Address Table", "Network Address Translation", "Network Adapter Test", "Network Address Token"], a: 1, p: 5 },
+        { q: "CIDR notation /32 berarti?", o: ["1 host", "2 host", "255 host", "256 host"], a: 0, p: 5 },
+        { q: "Protocol ping menggunakan?", o: ["TCP", "UDP", "ICMP", "IGMP"], a: 2, p: 5 },
+        { q: "Broadcast address 192.168.1.0/24?", o: ["192.168.1.0", "192.168.1.1", "192.168.1.254", "192.168.1.255"], a: 3, p: 5 },
+        { q: "ARP adalah singkatan?", o: ["Address Resolution Protocol", "Automatic Request Protocol", "Address Request Protocol", "Automatic Resolution Protocol"], a: 0, p: 5 },
+        { q: "TTL kepanjangan?", o: ["Time To Live", "Transfer Time Length", "Total Transfer Limit", "Transmission Timeout"], a: 0, p: 5 },
+        { q: "SMTP port standar?", o: ["110", "143", "25", "587"], a: 2, p: 5 },
+        { q: "POP3 port standar?", o: ["110", "143", "25", "587"], a: 0, p: 5 },
+        { q: "HTTPS menggunakan port?", o: ["80", "443", "8080", "3306"], a: 1, p: 5 },
+        { q: "Loopback address adalah?", o: ["0.0.0.0", "127.0.0.1", "255.255.255.255", "192.168.1.1"], a: 1, p: 5 }
+      ],
+      subnetting: [
+        { q: "Berapa host tersedia di 192.168.1.0/24?", o: ["254", "255", "256", "253"], a: 0, p: 10 },
+        { q: "Subnet mask /25 dalam desimal?", o: ["255.255.255.128", "255.255.255.192", "255.255.255.224", "255.255.255.240"], a: 0, p: 10 },
+        { q: "CIDR /22 berarti berapa subnet?", o: ["2", "4", "8", "16"], a: 1, p: 10 },
+        { q: "Network address dari 10.0.0.128/25?", o: ["10.0.0.0", "10.0.0.128", "10.0.0.64", "10.0.0.192"], a: 1, p: 10 },
+        { q: "Broadcast 172.16.0.0/22?", o: ["172.16.0.255", "172.16.1.255", "172.16.3.255", "172.16.4.255"], a: 2, p: 10 },
+        { q: "/30 subnet mask untuk?", o: ["254 host", "62 host", "2 host", "6 host"], a: 2, p: 10 },
+        { q: "Host range 192.168.0.0/25?", o: ["1-126", "1-254", "0-127", "1-255"], a: 0, p: 10 },
+        { q: "Jumlah subnet dari /16?", o: ["256", "512", "1024", "65536"], a: 1, p: 10 },
+        { q: "Subnet mask /28 dalam desimal?", o: ["255.255.255.224", "255.255.255.240", "255.255.255.248", "255.255.255.252"], a: 1, p: 10 },
+        { q: "Default gateway untuk subnet?", o: ["Network address", "First usable", "Last usable", "Broadcast"], a: 1, p: 10 }
+      ],
+      protocols: [
+        { q: "Protocol transfer file, port 20/21", o: ["SSH", "FTP", "SFTP", "SCP"], a: 1, p: 7 },
+        { q: "Remote access text-based, port 22", o: ["SSH", "Telnet", "RDP", "VNC"], a: 0, p: 7 },
+        { q: "Email sending, port 25", o: ["POP3", "IMAP", "SMTP", "SMTPS"], a: 2, p: 7 },
+        { q: "Email retrieve, port 110", o: ["IMAP", "POP3", "SMTP", "MAPI"], a: 1, p: 7 },
+        { q: "Web browsing, port 80", o: ["HTTPS", "HTTP", "FTP", "SFTP"], a: 1, p: 7 },
+        { q: "Secure web, port 443", o: ["HTTP", "HTTPS", "SSH", "TLS"], a: 1, p: 7 },
+        { q: "Domain name resolution, port 53", o: ["DHCP", "DNS", "NSLOOKUP", "ARP"], a: 1, p: 7 },
+        { q: "Remote desktop Windows, port 3389", o: ["VNC", "RDP", "SSH", "X11"], a: 1, p: 7 },
+        { q: "Database MySQL, port 3306", o: ["PostgreSQL", "SQLite", "MongoDB", "MySQL"], a: 3, p: 7 },
+        { q: "Video conference protokol", o: ["SIP", "RTP", "RTSP", "H.323"], a: 0, p: 7 }
+      ],
+      speed: [
+        { q: "Layer 3?", o: ["Data Link", "Network", "Transport", "Physical"], a: 1, p: 7 },
+        { q: "/24 = ?", o: ["254", "255", "256", "253"], a: 0, p: 7 },
+        { q: "DHCP port?", o: ["53", "67/68", "80", "443"], a: 1, p: 7 },
+        { q: "Broadcast 10.0.0.0/8?", o: ["10.255.255.255", "10.0.0.255", "10.0.255.255", "10.255.0.255"], a: 0, p: 7 },
+        { q: "SSH port?", o: ["22", "23", "25", "69"], a: 0, p: 7 },
+        { q: "DNS port?", o: ["53", "67", "80", "443"], a: 0, p: 7 },
+        { q: "OSI layers?", o: ["5", "6", "7", "8"], a: 2, p: 7 },
+        { q: "HTTP port?", o: ["22", "80", "443", "3306"], a: 1, p: 7 },
+        { q: "MAC length?", o: ["8", "12", "16", "32"], a: 1, p: 7 },
+        { q: "Loopback?", o: ["0.0.0.0", "127.0.0.1", "192.168.1.1", "255.255.255.255"], a: 1, p: 7 }
+      ],
+      truefalse: [
+        { q: "Router bekerja di Layer 3", a: true, p: 4 },
+        { q: "/32 memiliki 254 host", a: false, p: 4 },
+        { q: "DHCP menggunakan port 67/68", a: true, p: 4 },
+        { q: "SSH port standar adalah 23", a: false, p: 4 },
+        { q: "DNS menggunakan port 53", a: true, p: 4 },
+        { q: "IP 192.168.x.x adalah public", a: false, p: 4 },
+        { q: "MAC address memiliki 48 bit", a: true, p: 4 },
+        { q: "FTP port standar 21", a: true, p: 4 },
+        { q: "HTTP port 8080", a: false, p: 4 },
+        { q: "HTTPS port 443", a: true, p: 4 },
+        { q: "Switch bekerja di Layer 2", a: true, p: 4 },
+        { q: "Firewall hanya di Layer 3", a: false, p: 4 },
+        { q: "Proxy bekerja di Layer 7", a: true, p: 4 },
+        { q: "ARP translate IP ke MAC", a: true, p: 4 },
+        { q: "TTL adalah Time To Leave", a: false, p: 4 },
+        { q: "SMTP port standar 25", a: true, p: 4 },
+        { q: "ICMP digunakan untuk ping", a: true, p: 4 },
+        { q: "Subnet /25 punya 254 host", a: false, p: 4 },
+        { q: "TCP lebih cepat dari UDP", a: false, p: 4 },
+        { q: "UDP unreliable protocol", a: true, p: 4 },
+        { q: "Broadcast address bisa pakai", a: false, p: 4 },
+        { q: "Network address untuk host", a: false, p: 4 },
+        { q: "CIDR adalah format subnet", a: true, p: 4 },
+        { q: "Loopback 127.0.0.1", a: true, p: 4 },
+        { q: "Default gateway di first host", a: true, p: 4 }
+      ],
+      config: [
+        { q: "Perintah set IP address di Mikrotik?", o: ["ip address add", "set ip address", "add ip", "configure ip"], a: 0, p: 12 },
+        { q: "Perintah enable DHCP server?", o: ["enable dhcp", "/ip dhcp-server enable", "dhcp on", "/system dhcp enable"], a: 1, p: 12 },
+        { q: "Lokasi konfigurasi NAT di WinBox?", o: ["IP > Firewall > NAT", "IP > NAT", "Firewall > NAT", "IP > Filter > NAT"], a: 0, p: 12 },
+        { q: "Perintah add firewall rule?", o: ["/ip firewall filter add", "/firewall filter add", "/filter add", "/ip filter add rule"], a: 0, p: 12 },
+        { q: "Chain INPUT untuk?", o: ["Paket masuk", "Paket keluar", "Forward", "Local"], a: 0, p: 12 },
+        { q: "Wireless interface setup di?", o: ["Interfaces", "Wireless", "Radio", "2.4GHz"], a: 0, p: 12 },
+        { q: "DHCP pool configuration?", o: ["IP > DHCP > Pool", "DHCP > Pool", "IP > Pool", "Service > DHCP Pool"], a: 0, p: 12 },
+        { q: "Bandwidth limit command?", o: ["queue simple", "limit bandwidth", "queue limit", "bandwidth control"], a: 0, p: 12 },
+        { q: "Hotspot setup di?", o: ["IP > Hotspot", "Services > Hotspot", "Network > Hotspot", "Interface > Hotspot"], a: 0, p: 12 },
+        { q: "System time set command?", o: ["time set", "system time", "set system time", "clock set"], a: 2, p: 12 }
+      ],
+      marathon: [
+        { q: "Router bekerja pada layer berapa?", o: ["Layer 1", "Layer 2", "Layer 3", "Layer 4"], a: 2, p: 5 },
+        { q: "Berapa host di /24?", o: ["254", "255", "256", "253"], a: 0, p: 5 },
+        { q: "Port FTP standar?", o: ["20/21", "22", "80", "443"], a: 0, p: 5 },
+        { q: "OSI memiliki layer?", o: ["5", "6", "7", "8"], a: 2, p: 5 },
+        { q: "SSH port?", o: ["22", "23", "25", "69"], a: 0, p: 5 },
+        { q: "Broadcast 192.168.1.0/24?", o: ["192.168.1.0", "192.168.1.1", "192.168.1.254", "192.168.1.255"], a: 3, p: 5 },
+        { q: "DNS port?", o: ["22", "53", "80", "443"], a: 1, p: 5 },
+        { q: "/25 berapa host?", o: ["62", "126", "254", "255"], a: 1, p: 5 },
+        { q: "DHCP port?", o: ["53", "67/68", "69", "161"], a: 1, p: 5 },
+        { q: "Loopback address?", o: ["0.0.0.0", "127.0.0.1", "255.255.255.255", "192.168.1.1"], a: 1, p: 5 }
+      ]
+    };
+
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      window.scrollTo(0, 0);
+      updateProgress();
+    }
+
+    function startQuizMode(mode) {
+      quizState.currentQuestion = 0;
+      quizState.score = 0;
+      quizState.answers = [];
+      quizState.mode = mode;
+      
+      let questions = quizData[mode];
+      if (mode === 'truefalse') {
+        quizState.questions = questions;
+        renderTrueFalseQuestion();
+      } else if (mode === 'speed') {
+        quizState.questions = questions;
+        renderSpeedChallenge();
+      } else if (mode === 'marathon') {
+        quizState.questions = questions;
+        renderQuizQuestion();
+      } else {
+        quizState.questions = questions;
+        renderQuizQuestion();
+      }
+      
+      showPage('quiz');
+    }
+
+    function renderQuizQuestion() {
+      if (quizState.currentQuestion >= quizState.questions.length) {
+        showQuizResults();
+        return;
+      }
+
+      const q = quizState.questions[quizState.currentQuestion];
+      const container = document.getElementById('quiz-content');
+      const progress = ((quizState.currentQuestion + 1) / quizState.questions.length) * 100;
+      
+      document.getElementById('quiz-progress').textContent = `Pertanyaan ${quizState.currentQuestion + 1} dari ${quizState.questions.length}`;
+      document.getElementById('quiz-progress-bar').style.width = progress + '%';
+      document.getElementById('quiz-score').textContent = `Skor: ${quizState.score}`;
+      
+      let html = `
+        <div class="quiz-card">
+          <h2 class="text-2xl font-bold text-gray-800 mb-8">${q.q}</h2>
+          <div id="options-container">
+      `;
+      
+      q.o.forEach((option, idx) => {
+        html += `
+          <button class="option-btn" onclick="selectAnswer(${idx})">
+            ${String.fromCharCode(65 + idx)}. ${option}
+          </button>
+        `;
+      });
+      
+      html += `
+          </div>
+          <button id="next-btn" onclick="nextQuestion()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold mt-8 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+            Lanjut Pertanyaan
+          </button>
+        </div>
+      `;
+      
+      container.innerHTML = html;
+    }
+
+    function selectAnswer(idx) {
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach((btn, i) => {
+        btn.classList.remove('selected');
+        if (i === idx) btn.classList.add('selected');
+      });
+      document.getElementById('next-btn').disabled = false;
+      quizState.answers[quizState.currentQuestion] = idx;
+    }
+
+    function nextQuestion() {
+      const q = quizState.questions[quizState.currentQuestion];
+      if (quizState.answers[quizState.currentQuestion] === q.a) {
+        quizState.score += q.p;
+      }
+      
+      quizState.currentQuestion++;
+      renderQuizQuestion();
+    }
+
+    function renderTrueFalseQuestion() {
+      if (quizState.currentQuestion >= quizState.questions.length) {
+        showQuizResults();
+        return;
+      }
+
+      const q = quizState.questions[quizState.currentQuestion];
+      const container = document.getElementById('quiz-content');
+      const progress = ((quizState.currentQuestion + 1) / quizState.questions.length) * 100;
+      
+      document.getElementById('quiz-progress').textContent = `Pertanyaan ${quizState.currentQuestion + 1} dari ${quizState.questions.length}`;
+      document.getElementById('quiz-progress-bar').style.width = progress + '%';
+      document.getElementById('quiz-score').textContent = `Skor: ${quizState.score}`;
+      
+      const html = `
+        <div class="quiz-card">
+          <h2 class="text-2xl font-bold text-gray-800 mb-8">${q.q}</h2>
+          <div class="flex gap-4 justify-center">
+            <button class="bg-green-500 hover:bg-green-600 text-white px-12 py-4 rounded-xl text-2xl font-bold transition-all" onclick="selectTrueFalse(true)">
+              ✓ BENAR
+            </button>
+            <button class="bg-red-500 hover:bg-red-600 text-white px-12 py-4 rounded-xl text-2xl font-bold transition-all" onclick="selectTrueFalse(false)">
+              ✗ SALAH
+            </button>
+          </div>
+        </div>
+      `;
+      
+      container.innerHTML = html;
+    }
+
+    function selectTrueFalse(answer) {
+      const q = quizState.questions[quizState.currentQuestion];
+      if (answer === q.a) {
+        quizState.score += q.p;
+      }
+      
+      quizState.currentQuestion++;
+      renderTrueFalseQuestion();
+    }
+
+    function renderSpeedChallenge() {
+      renderQuizQuestion();
+    }
+
+    function showQuizResults() {
+      const totalAnswered = quizState.currentQuestion;
+      const totalCorrect = quizState.score / 5; // Simplified
+      
+      gameStats.totalGames++;
+      gameStats.totalCorrect += totalCorrect;
+      gameStats.totalAnswered += totalAnswered;
+      if (quizState.score > gameStats.highScore) gameStats.highScore = quizState.score;
+      
+      updateGameStats();
+      
+      const resultDiv = document.getElementById('quiz-result');
+      document.getElementById('quiz-container').style.display = 'none';
+      resultDiv.classList.remove('hidden');
+      
+      document.getElementById('final-score').textContent = quizState.currentQuestion;
+      
+      if (quizState.score >= 80) {
+        document.getElementById('result-icon').textContent = '🏆';
+        document.getElementById('result-title').textContent = 'Sempurna!';
+        document.getElementById('result-message').textContent = 'Pengetahuanmu luar biasa!';
+      } else if (quizState.score >= 60) {
+        document.getElementById('result-icon').textContent = '🎉';
+        document.getElementById('result-title').textContent = 'Bagus!';
+        document.getElementById('result-message').textContent = 'Hasil yang memuaskan!';
+      } else {
+        document.getElementById('result-icon').textContent = '📚';
+        document.getElementById('result-title').textContent = 'Semangat!';
+        document.getElementById('result-message').textContent = 'Pelajari lagi dan coba lagi!';
+      }
+    }
+
+    function updateGameStats() {
+      document.getElementById('total-games-home').textContent = gameStats.totalGames;
+      document.getElementById('total-correct-home').textContent = Math.round(gameStats.totalCorrect);
+      const totalAcc = gameStats.totalAnswered > 0 ? Math.round((gameStats.totalCorrect / gameStats.totalAnswered) * 100) : 0;
+      document.getElementById('accuracy-home').textContent = totalAcc + '%';
+      document.getElementById('high-score-home').textContent = gameStats.highScore;
+    }
+
+    function retryQuiz() {
+      document.getElementById('quiz-container').style.display = 'block';
+      document.getElementById('quiz-result').classList.add('hidden');
+      startQuizMode(quizState.mode);
+    }
+
+    function startIPCalculator() {
+      ipcalcState.currentQuestion = 0;
+      ipcalcState.score = 0;
+      showPage('ipcalc');
+      loadIPCalcQuestion();
+    }
+
+    function loadIPCalcQuestion() {
+      const q = ipcalcState.questions[ipcalcState.currentQuestion];
+      document.getElementById('ipcalc-question').textContent = q.q;
+      document.getElementById('ipcalc-answer').value = '';
+      document.getElementById('ipcalc-feedback').classList.add('hidden');
+      document.getElementById('ipcalc-score').textContent = `Skor: ${ipcalcState.score}/${ipcalcState.total}`;
+      document.getElementById('ipcalc-progress-bar').style.width = (ipcalcState.score / ipcalcState.total) * 100 + '%';
+    }
+
+    function checkIPCalcAnswer() {
+      const answer = document.getElementById('ipcalc-answer').value.trim().toLowerCase();
+      const correct = ipcalcState.questions[ipcalcState.currentQuestion].a.toLowerCase();
+      const feedback = document.getElementById('ipcalc-feedback');
+      
+      if (answer === correct) {
+        ipcalcState.score++;
+        feedback.innerHTML = '<div class="bg-green-100 text-green-700 p-4 rounded-lg">✓ Jawaban benar! Bagus!</div>';
+      } else {
+        feedback.innerHTML = `<div class="bg-red-100 text-red-700 p-4 rounded-lg">✗ Jawaban salah. Jawaban yang benar: <strong>${correct}</strong></div>`;
+      }
+      
+      feedback.classList.remove('hidden');
+      
+      setTimeout(() => {
+        ipcalcState.currentQuestion++;
+        if (ipcalcState.currentQuestion < ipcalcState.questions.length) {
+          loadIPCalcQuestion();
+        } else {
+          alert(`Quiz selesai! Skor akhir: ${ipcalcState.score}/${ipcalcState.total}`);
+          showPage('home');
+        }
+      }, 2000);
+    }
+
+    function calculateSubnet() {
+      const ip = document.getElementById('calc-ip').value;
+      const cidr = parseInt(document.getElementById('calc-cidr').value);
+      
+      if (!ip || !cidr || cidr < 0 || cidr > 32) return;
+      
+      try {
+        const parts = ip.split('.').map(p => parseInt(p));
+        const hosts = Math.pow(2, 32 - cidr) - 2;
+        
+        const maskBits = ('1'.repeat(cidr) + '0'.repeat(32 - cidr)).match(/.{1,8}/g);
+        const mask = maskBits.map(b => parseInt(b, 2)).join('.');
+        
+        document.getElementById('calc-network').textContent = ip;
+        document.getElementById('calc-mask').textContent = mask;
+        document.getElementById('calc-range').textContent = `${parts[0]}.${parts[1]}.${parts[2]}.${parts[3] + 1} - ${parts[0]}.${parts[1]}.${parts[2]}.${255 - 1}`;
+        document.getElementById('calc-broadcast').textContent = `${parts[0]}.${parts[1]}.${parts[2]}.255`;
+        document.getElementById('calc-hosts').textContent = hosts;
+        document.getElementById('calc-result').classList.remove('hidden');
+      } catch (e) {
+        document.getElementById('calc-result').classList.add('hidden');
+      }
+    }
+
+    function showChapter(subject, chapter) {
+      currentSubject = subject;
+      currentChapter = chapter;
+      
+      showPage('chapter');
+      
+      const content = chapterContent[subject][chapter];
+      const contentDiv = document.getElementById('chapter-content');
+      
+      contentDiv.innerHTML = '';
+      
+      const titleEl = document.createElement('h1');
+      titleEl.className = 'text-3xl font-bold text-gray-800 mb-6';
+      titleEl.textContent = content.title;
+      contentDiv.appendChild(titleEl);
+      
+      content.sections.forEach(section => {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'content-section mb-6';
+        
+        const sectionTitle = document.createElement('h2');
+        sectionTitle.className = 'text-2xl font-bold text-gray-800 mb-4';
+        sectionTitle.textContent = section.title;
+        sectionDiv.appendChild(sectionTitle);
+        
+        const sectionContent = document.createElement('div');
+        sectionContent.className = 'text-gray-700 leading-relaxed';
+        sectionContent.innerHTML = section.content;
+        sectionDiv.appendChild(sectionContent);
+        
+        contentDiv.appendChild(sectionDiv);
+      });
+      
+      const backBtn = document.getElementById('back-to-subject');
+      const backText = document.getElementById('back-text');
+      backText.textContent = subject === 'mikrotik' ? 'Kembali ke Materi Mikrotik' : 'Kembali ke Materi Debian';
+      backBtn.onclick = () => showPage(subject);
+      
+      const markBtn = document.getElementById('mark-complete-btn');
+      const isCompleted = localStorage.getItem(`chapter_${subject}_${chapter}`) === 'true';
+      if (isCompleted) {
+        markBtn.textContent = '✓ Sudah Selesai';
+        markBtn.classList.add('btn-completed');
+        markBtn.disabled = true;
+      } else {
+        markBtn.textContent = '✓ Tandai Selesai';
+        markBtn.classList.remove('btn-completed');
+        markBtn.disabled = false;
+      }
+      
+      updateNavigationButtons();
+    }
+
+    function updateNavigationButtons() {
+      const prevBtn = document.getElementById('prev-chapter-btn');
+      const nextBtn = document.getElementById('next-chapter-btn');
+      
+      if (currentChapter === 1) {
+        prevBtn.style.display = 'none';
+      } else {
+        prevBtn.style.display = 'flex';
+      }
+      
+      if (currentChapter === 5) {
+        nextBtn.style.display = 'none';
+      } else {
+        nextBtn.style.display = 'flex';
+      }
+    }
+
+    function showPreviousChapter() {
+      if (currentChapter > 1) {
+        showChapter(currentSubject, currentChapter - 1);
+        document.getElementById('chapter-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function showNextChapter() {
+      if (currentChapter < 5) {
+        showChapter(currentSubject, currentChapter + 1);
+        document.getElementById('chapter-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function markChapterComplete() {
+      if (currentSubject && currentChapter) {
+        localStorage.setItem(`chapter_${currentSubject}_${currentChapter}`, 'true');
+        const btn = document.getElementById('mark-complete-btn');
+        btn.textContent = '✓ Sudah Selesai';
+        btn.classList.add('btn-completed');
+        btn.disabled = true;
+        updateProgress();
+      }
+    }
+
+    function updateProgress() {
+      let mikrotikCompleted = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (localStorage.getItem(`chapter_mikrotik_${i}`) === 'true') {
+          mikrotikCompleted++;
+        }
+      }
+      
+      let debianCompleted = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (localStorage.getItem(`chapter_debian_${i}`) === 'true') {
+          debianCompleted++;
+        }
+      }
+      
+      document.getElementById('mikrotik-progress-home').textContent = `${mikrotikCompleted}/5 Bab`;
+      document.getElementById('mikrotik-progress-text').textContent = Math.round((mikrotikCompleted / 5) * 100) + '%';
+      document.getElementById('mikrotik-progress-bar').style.width = (mikrotikCompleted / 5) * 100 + '%';
+      document.getElementById('mikrotik-progress-count').textContent = `${mikrotikCompleted}/5 Bab`;
+      
+      document.getElementById('debian-progress-home').textContent = `${debianCompleted}/5 Bab`;
+      document.getElementById('debian-progress-text').textContent = Math.round((debianCompleted / 5) * 100) + '%';
+      document.getElementById('debian-progress-bar').style.width = (debianCompleted / 5) * 100 + '%';
+      document.getElementById('debian-progress-count').textContent = `${debianCompleted}/5 Bab`;
+      
+      const totalCompleted = mikrotikCompleted + debianCompleted;
+      document.getElementById('total-progress').textContent = Math.round((totalCompleted / 10) * 100) + '%';
+      document.getElementById('total-progress-bar').style.width = (totalCompleted / 10) * 100 + '%';
+      
+      for (let i = 1; i <= 5; i++) {
+        const statusEl = document.getElementById(`status-mikrotik-${i}`);
+        if (statusEl) {
+          if (localStorage.getItem(`chapter_mikrotik_${i}`) === 'true') {
+            statusEl.textContent = '✓ Selesai';
+            statusEl.className = 'chapter-status text-xs px-3 py-1 rounded-full bg-green-100 text-green-700';
+          } else {
+            statusEl.textContent = 'Belum Selesai';
+            statusEl.className = 'chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600';
+          }
+        }
+        
+        const debianStatusEl = document.getElementById(`status-debian-${i}`);
+        if (debianStatusEl) {
+          if (localStorage.getItem(`chapter_debian_${i}`) === 'true') {
+            debianStatusEl.textContent = '✓ Selesai';
+            debianStatusEl.className = 'chapter-status text-xs px-3 py-1 rounded-full bg-green-100 text-green-700';
+          } else {
+            debianStatusEl.textContent = 'Belum Selesai';
+            debianStatusEl.className = 'chapter-status text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600';
+          }
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateProgress();
+      updateGameStats();
+    });
+
+    const chapterContent = {
+      mikrotik: {
+        1: {
+          title: 'BAB 1: Pengenalan Mikrotik dan Router',
+          sections: [
+            {
+              title: '📖 Sejarah dan Pengertian Mikrotik',
+              content: `<p class="mb-4">Mikrotik adalah perusahaan yang bergerak di bidang produksi perangkat keras dan perangkat lunak untuk sistem jaringan komputer. Perusahaan ini didirikan pada tahun 1996 di Riga, Latvia. RouterOS adalah sistem operasi berbasis kernel Linux yang dirancang khusus untuk fungsi routing, firewall, bandwidth management, dan berbagai layanan jaringan lainnya.</p>
+              
+              <p class="mb-4"><strong>Karakteristik Utama RouterOS:</strong></p>
+              <ul class="list-disc list-inside mb-4 space-y-2">
+                <li><strong>Berbasis Linux</strong> - Kernel Linux yang stabil dan terbukti untuk high availability</li>
+                <li><strong>Multifungsional</strong> - Router, firewall, proxy, DNS, DHCP, VPN, hotspot, bandwidth management</li>
+                <li><strong>License Fleksibel</strong> - Versi Free, Standard, dan Pro dengan lisensi perpetual</li>
+                <li><strong>Support Jangka Panjang</strong> - Update rutin setiap bulan dengan bug fixes dan fitur baru</li>
+                <li><strong>High Performance</strong> - Mampu handle ribuan koneksi concurrent tanpa degradasi performa</li>
+              </ul>`
+            }
+          ]
+        },
+        2: {
+          title: 'BAB 2: Konfigurasi Dasar Mikrotik',
+          sections: [
+            {
+              title: '🔐 Cara Login dan Akses RouterOS',
+              content: `<p class="mb-4">Ada beberapa cara untuk mengakses dan mengkonfigurasi router Mikrotik:</p>
+              
+              <p class="mb-4"><strong>1. Winbox (Graphical User Interface)</strong></p>
+              <p class="mb-4">Winbox adalah aplikasi GUI berbasis Windows yang paling populer untuk mengkonfigurasi Mikrotik. Aplikasi ini ringan, tidak memerlukan instalasi, dan dapat mendeteksi router Mikrotik secara otomatis di jaringan lokal.</p>
+              
+              <p class="mb-4">Cara install dan login Winbox:</p>
+              <ol class="list-decimal list-inside mb-4 space-y-2">
+                <li>Download winbox.exe dari situs www.mikrotik.com/download</li>
+                <li>Jalankan winbox.exe (tidak perlu install)</li>
+                <li>Klik tab "Neighbors" - winbox akan scan jaringan lokal mencari router Mikrotik</li>
+                <li>Pilih router yang ditemukan (ditampilkan MAC address)</li>
+                <li>Masukkan username: admin, password: (kosongkan untuk default)</li>
+                <li>Klik "Connect" atau double-click router</li>
+              </ol>`
+            }
+          ]
+        },
+        3: {
+          title: 'BAB 3: DHCP Server Mikrotik',
+          sections: [
+            {
+              title: '📖 Konsep DHCP dan Mengapa Penting',
+              content: `<p class="mb-4">DHCP (Dynamic Host Configuration Protocol) adalah protokol jaringan yang memungkinkan server untuk secara otomatis memberikan alamat IP dan informasi konfigurasi jaringan lainnya kepada perangkat client.</p>
+              
+              <p class="mb-4"><strong>Manfaat DHCP:</strong></p>
+              <ul class="list-disc list-inside mb-4 space-y-2">
+                <li>Otomatis - Device langsung dapat IP saat connect ke network</li>
+                <li>Scalable - Bisa handle ribuan devices sekaligus</li>
+                <li>Centralized Management - Administrator kontrol dari satu tempat</li>
+                <li>Avoid Conflicts - DHCP mencegah IP address collision</li>
+              </ul>`
+            }
+          ]
+        },
+        4: {
+          title: 'BAB 4: Firewall dan NAT',
+          sections: [
+            {
+              title: '🛡️ Konsep Firewall dan Security Layers',
+              content: `<p class="mb-4">Firewall adalah sistem keamanan jaringan yang memantau dan mengontrol lalu lintas jaringan yang masuk dan keluar berdasarkan aturan keamanan yang telah ditentukan.</p>
+              
+              <p class="mb-4"><strong>Mengapa Firewall Penting?</strong></p>
+              <ul class="list-disc list-inside mb-4 space-y-2">
+                <li><strong>Protect from External Threats</strong> - Block serangan dari internet seperti port scanning, malware, DDoS</li>
+                <li><strong>Prevent Unauthorized Access</strong> - Hanya koneksi yang diizinkan yang bisa masuk ke network internal</li>
+                <li><strong>Control Internal Traffic</strong> - Bisa restrict aplikasi/protokol tertentu untuk user tertentu</li>
+              </ul>`
+            }
+          ]
+        },
+        5: {
+          title: 'BAB 5: Wireless dan Hotspot',
+          sections: [
+            {
+              title: '📡 Wireless Network Fundamentals',
+              content: `<p class="mb-4">Wireless network atau jaringan nirkabel menggunakan gelombang radio untuk transmisi data, menghilangkan kebutuhan untuk kabel fisik.</p>
+              
+              <p class="mb-4"><strong>Frekuensi Wireless yang Digunakan:</strong></p>
+              <ul class="list-disc list-inside mb-4 space-y-2">
+                <li><strong>2.4 GHz (ISM Band)</strong> - Jangkauan luas, banyak interferensi dari microwave, bluetooth, zigbee</li>
+                <li><strong>5 GHz</strong> - Kecepatan tinggi, jangkauan pendek, sedikit interferensi</li>
+              </ul>`
+            }
+          ]
+        }
+      },
+      debian: {
+        1: { title: 'BAB 1: Proxy Server dengan Squid', sections: [{ title: '📖 Pengertian Proxy', content: '<p>Proxy Server adalah server yang bertindak sebagai perantara antara client dan server tujuan untuk mengoptimalkan traffic, filtering, dan caching data.</p><p class="mt-4">Dengan menggunakan Proxy, semua traffic internal akan melalui proxy server, sehingga administrator bisa melakukan monitoring, filtering, dan caching untuk meningkatkan performa jaringan.</p>' }] },
+        2: { title: 'BAB 2: DNS Server dengan BIND9', sections: [{ title: '📖 DNS Basics', content: '<p>DNS adalah sistem untuk menerjemahkan domain name menjadi IP address. Contoh: www.google.com diterjemahkan menjadi 142.250.185.46</p><p class="mt-4">BIND9 adalah DNS server paling populer di Linux yang support full DNS functionality termasuk zone transfer, dynamic updates, dan DNSSEC.</p>' }] },
+        3: { title: 'BAB 3: FTP Server dengan ProFTPD', sections: [{ title: '📖 FTP Protocol', content: '<p>FTP adalah protokol transfer file untuk mengirim dan menerima file antar komputer melalui jaringan dengan kecepatan tinggi.</p><p class="mt-4">ProFTPD adalah FTP server yang powerful dengan support untuk virtual users, SSL/TLS, dan anonymous FTP dengan kontrol access yang fine-grained.</p>' }] },
+        4: { title: 'BAB 4: Web Server dengan Apache2', sections: [{ title: '📖 Apache2', content: '<p>Apache adalah web server populer yang digunakan untuk melayani halaman web, aplikasi web, dan API kepada client via HTTP/HTTPS.</p><p class="mt-4">Apache2 support modules, virtual hosts, SSL certificates, dan dapat dikonfigurasi untuk high performance dan high availability dengan berbagai optimization techniques.</p>' }] },
+        5: { title: 'BAB 5: DHCP Server ISC', sections: [{ title: '📖 ISC DHCP', content: '<p>ISC DHCP Server di Debian adalah implementasi DHCP yang powerful untuk memberikan IP address otomatis di server Linux.</p><p class="mt-4">Mendukung multiple subnets, static leases, failover configuration, dan advanced features seperti DDNS integration, boot options, dan vendor-specific options.</p>' }] }
+      }
+    };
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c675767354cc4b3',t:'MTc2OTg0MjkyNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
